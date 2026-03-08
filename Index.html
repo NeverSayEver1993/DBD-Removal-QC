@@ -4,7 +4,8 @@
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
       <title>DBD Removal QC</title>
-      <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
       <style>
         body {
           font-family: 'Segoe UI', system-ui, sans-serif;
@@ -183,6 +184,18 @@
         .external-link:hover {
           color: #1c5980;
         }
+        .btn-download-image {
+          background: #27ae60;
+          color: white;
+          border: none;
+          padding: 10px 20px;
+          font-size: 14px;
+          border-radius: 6px;
+          cursor: pointer;
+          margin-top: 16px;
+          display: inline-block;
+        }
+        .btn-download-image:hover { background: #219a52; }
       </style>
     </head>
     <body>
@@ -233,6 +246,10 @@
                 <!-- Table or "No issues" message will be inserted here -->
               </div>
             </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 16px;">
+            <button type="button" class="btn-download-image" id="downloadImageBtn">📷 Download Summary as Image</button>
           </div>
         </div>
 
@@ -631,6 +648,20 @@
         compareBtn.addEventListener('click', (e) => {
           e.preventDefault();
           compareFiles();
+        });
+
+        document.getElementById('downloadImageBtn').addEventListener('click', () => {
+          const summaryEl = document.getElementById('summary');
+          html2canvas(summaryEl, { scale: 2, useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            link.download = `QC-Summary-${timestamp}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+          }).catch(err => {
+            console.error('Failed to generate image:', err);
+            alert('❌ Failed to generate image. Please try again.');
+          });
         });
       </script>
     </body>
